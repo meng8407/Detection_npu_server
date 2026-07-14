@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pydantic
+numpy
+opencv-python
+PyYAML
+requests
+python-dotenv
+onnxruntime
+torch
+torchvision
+ultralytics
+mmengine
