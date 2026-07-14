@@ -1,0 +1,21 @@
+sc_modelfile/*/
+!sc_modelfile/**/models.yaml
+!sc_modelfile/**/models.yml
+
+__pycache__/
+*.py[cod]
+
+*.log
+
+.venv/
+venv/
+
+.vscode/
+.idea/
+
+标签映射表.xlsx
+
+省侧模型接口文档API_DOCS.md
+  # 省侧模型接口文档
+
+zhuanyeyaml/*

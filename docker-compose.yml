@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  npu-inference-server:
+    # 容器名称
+    container_name: paddle_npu_dev10
+    # 镜像名称
+    image: cv_910:v3
+    # 特权模式 (NPU 访问通常需要)
+    privileged: true
+    # 网络模式 (host 模式可获得最佳网络性能，端口直接映射到宿主机)
+    network_mode: "host"
+    # 共享内存大小 (大模型推理需要较大共享内存)
+    shm_size: 128G
+    # 工作目录 (修改为挂载根目录，确保能找到 start.sh)
+    working_dir: /workspace
+    # 重启策略
+    restart: always
+
+    # 环境变量
+    environment:
+      # 1. 基础环境变量
+      - ASCEND_HOME=/usr/local/Ascend
+      - ASCEND_TOOLKIT_HOME=/usr/local/Ascend/ascend-toolkit
+      - PYTHONUNBUFFERED=1
+      
+      # 2. [关键] 动态链接库路径 (解决 NPU 无法识别的核心)
+      # 必须包含驱动的 lib64 目录，否则应用无法加载 NPU 驱动库
+      - LD_LIBRARY_PATH=/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/lib:/usr/lib
+
+      # 3. 设备可见性控制
+      # 如果注释掉，默认使用所有可见设备 (配合 /dev 挂载)
+      # 如果需要指定特定设备，请取消注释并修改
+      # - ASCEND_RT_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+
+    # 挂载卷
+    volumes:
+      # 1. 业务数据挂载
+      - /data:/data
+      # 2. 代码挂载 (将当前目录映射到容器内)
+      - ./:/workspace/
+      # 3. NPU 驱动与工具链挂载 (必须与宿主机路径一致)
+      - /usr/local/Ascend/driver:/usr/local/Ascend/driver
+      - /usr/local/Ascend/ascend-toolkit:/usr/local/Ascend/ascend-toolkit
+      - /usr/local/bin/npu-smi:/usr/local/bin/npu-smi
+      - /usr/local/dcmi:/usr/local/dcmi
+      # 4. [自动适配] 挂载整个设备目录
+      # 配合 privileged: true，容器可自动发现宿主机所有 NPU 设备 (/dev/davinci*)，无需手动硬编码
+      - /dev:/dev
+
+    # 设备映射 (已通过 /dev 挂载和 privileged 模式自动处理，此处注释掉以提高通用性)
+    # devices:
+    #   - /dev/davinci0
+    #   - /dev/davinci1
+    #   - /dev/davinci2
+    #   - /dev/davinci3
+    #   - /dev/davinci4
+    #   - /dev/davinci5
+    #   - /dev/davinci6
+    #   - /dev/davinci7
+    #   - /dev/davinci_manager
+    #   - /dev/devmm_svm
+    #   - /dev/hisi_hdc
+
+    # 启动命令
+    command: ["/bin/bash", "start.sh"]
